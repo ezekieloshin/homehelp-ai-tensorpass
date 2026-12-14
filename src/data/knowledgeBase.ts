@@ -1,0 +1,147 @@
+import type { KnowledgeBaseEntry } from '../types/support.ts';
+
+export const knowledgeBase: readonly KnowledgeBaseEntry[] = [
+  {
+    topic: 'plumbing',
+    label: 'Plumbing',
+    keywords: [
+      'plumbing',
+      'plumber',
+      'pipe',
+      'leak',
+      'leaking',
+      'drain',
+      'faucet',
+      'tap',
+      'toilet',
+      'water heater',
+      'burst pipe',
+    ],
+    answer:
+      'For an active leak, stay clear of wet electrical areas. If you can safely identify and reach the water shutoff, turn it off; otherwise contact a licensed plumber. For a slow drain, avoid mixing drain-cleaning products and follow product labels. I can only offer general guidance in this demo.',
+  },
+  {
+    topic: 'electrical',
+    label: 'Electrical',
+    keywords: [
+      'electrical',
+      'electrician',
+      'outlet',
+      'breaker',
+      'wiring',
+      'power outage',
+      'light switch',
+      'lights flicker',
+      'sparking',
+      'exposed wire',
+    ],
+    answer:
+      'Do not touch exposed wires, sparking outlets, or electrical equipment near water. Move away and contact a licensed electrician; if there is smoke or fire, leave and call local emergency services. This demo cannot diagnose wiring remotely.',
+  },
+  {
+    topic: 'hvac',
+    label: 'HVAC',
+    keywords: [
+      'hvac',
+      'heating',
+      'cooling',
+      'air conditioner',
+      'air conditioning',
+      'ac unit',
+      'furnace',
+      'thermostat',
+      'heat pump',
+      'heater',
+    ],
+    answer:
+      'You can check that the thermostat is set to the intended mode and temperature, and check the air filter if its manual says it is user-serviceable. Avoid opening equipment panels. If you notice a burning or gas smell, move away and contact local emergency services or a licensed professional.',
+  },
+  {
+    topic: 'appliance_repair',
+    label: 'Appliance repair',
+    keywords: [
+      'appliance',
+      'washer',
+      'washing machine',
+      'dryer',
+      'dishwasher',
+      'refrigerator',
+      'fridge',
+      'oven',
+      'stove',
+      'microwave',
+    ],
+    answer:
+      'Check the appliance display and user manual for its error code or basic troubleshooting steps. Do not remove covers or work on internal parts. If there is smoke, a burning smell, or unusual heat, move away and disconnect power only if it is safe to do so.',
+  },
+  {
+    topic: 'appointment_scheduling',
+    label: 'Appointment scheduling',
+    keywords: [
+      'schedule',
+      'schedule a service',
+      'book an appointment',
+      'book a service',
+      'make an appointment',
+      'appointment',
+      'availability',
+      'available appointment',
+      'technician visit',
+      'service visit',
+    ],
+    answer:
+      'Appointment scheduling and live availability are not connected in this demo, so I cannot book or confirm a visit. You can contact your service provider through its official channel. If you need follow-up, the demo support request form below creates a local sample reference only.',
+    offersSupportRequest: true,
+  },
+  {
+    topic: 'pricing_enquiries',
+    label: 'Pricing',
+    keywords: [
+      'price',
+      'pricing',
+      'cost',
+      'quote',
+      'estimate',
+      'rates',
+      'fee',
+      'charge',
+      'how much',
+    ],
+    answer:
+      'No service prices or rate policies are configured in this demo, so I cannot give or estimate a price. Ask your service provider for an itemized quote before authorizing work. The demo support request form below creates a local sample reference only.',
+    offersSupportRequest: true,
+  },
+  {
+    topic: 'service_coverage',
+    label: 'Service coverage',
+    keywords: [
+      'coverage',
+      'service area',
+      'areas do you serve',
+      'serve my area',
+      'zip code',
+      'postal code',
+      'postcode',
+      'location',
+    ],
+    answer:
+      'Service locations are not configured in this demo, so I cannot confirm whether an address is covered. Please check with your service provider through its official channel. The demo support request form below creates a local sample reference only.',
+    offersSupportRequest: true,
+  },
+  {
+    topic: 'cancellations_rescheduling',
+    label: 'Cancellations and rescheduling',
+    keywords: [
+      'cancel',
+      'cancellation',
+      'cancel my appointment',
+      'reschedule',
+      'move my appointment',
+      'change my appointment',
+      'postpone',
+    ],
+    answer:
+      'Cancellation and rescheduling policies are not configured in this demo, and no booking can be changed here. Contact your service provider through its official channel and have your booking reference ready. The demo support request form below creates a local sample reference only.',
+    offersSupportRequest: true,
+  },
+];
