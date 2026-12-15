@@ -1,4 +1,5 @@
 import express, { type ErrorRequestHandler, type Request, type Response } from 'express';
+import { resolve } from 'node:path';
 import { hostHeaderValidation } from '@modelcontextprotocol/sdk/server/middleware/hostHeaderValidation.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { mcpRateLimit } from './rateLimit.ts';
@@ -87,6 +88,7 @@ export function createApp(options: AppOptions = {}) {
   };
   app.get('/api/mcp', methodNotAllowed);
   app.delete('/api/mcp', methodNotAllowed);
+  app.all('/api/mcp', methodNotAllowed);
 
   const parserErrorHandler: ErrorRequestHandler = (error, _req, res, next) => {
     if (res.headersSent) {
@@ -117,6 +119,23 @@ export function createApp(options: AppOptions = {}) {
     next(error);
   };
   app.use(parserErrorHandler);
+
+  if (process.env.NODE_ENV === 'production') {
+    const frontendDist = resolve(process.cwd(), 'dist');
+    app.use(express.static(frontendDist));
+    app.use((req, res, next) => {
+      if (
+        req.method !== 'GET' ||
+        !req.accepts('html') ||
+        req.path.startsWith('/api/')
+      ) {
+        next();
+        return;
+      }
+
+      res.sendFile(resolve(frontendDist, 'index.html'));
+    });
+  }
 
   return app;
 }

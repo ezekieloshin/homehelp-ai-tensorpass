@@ -1,8 +1,11 @@
 import { createApp } from './app.ts';
 
-const host = process.env.MCP_HOST?.trim() || '127.0.0.1';
-const port = Number(process.env.MCP_PORT ?? 3001);
+const host =
+  process.env.MCP_HOST?.trim() ||
+  (process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1');
+const port = Number(process.env.PORT ?? process.env.MCP_PORT ?? 3001);
 const isLoopbackHost = ['127.0.0.1', 'localhost', '::1'].includes(host);
+const renderHostname = process.env.RENDER_EXTERNAL_HOSTNAME?.trim();
 const localHosts = ['127.0.0.1', 'localhost', '[::1]'];
 const localOrigins = [
   'http://localhost:5173',
@@ -23,24 +26,36 @@ function readList(name: string, fallback: string[]): string[] {
 
 const allowedHosts = readList(
   'MCP_ALLOWED_HOSTS',
-  isLoopbackHost ? localHosts : [],
+  isLoopbackHost ? localHosts : renderHostname ? [renderHostname] : [],
 );
 const allowedOrigins = readList(
   'MCP_ALLOWED_ORIGINS',
-  isLoopbackHost ? localOrigins : [],
+  isLoopbackHost
+    ? localOrigins
+    : renderHostname
+      ? [`https://${renderHostname}`]
+      : [],
 );
 const trustProxyHops = Number(process.env.MCP_TRUST_PROXY_HOPS ?? 0);
 
 if (!Number.isInteger(port) || port < 1 || port > 65_535) {
-  throw new Error('MCP_PORT must be a valid TCP port between 1 and 65535.');
+  throw new Error('PORT or MCP_PORT must be a valid TCP port between 1 and 65535.');
 }
 
 if (allowedHosts.length === 0) {
-  throw new Error('Set MCP_ALLOWED_HOSTS when binding to a non-loopback MCP_HOST.');
+  throw new Error(
+    'Set MCP_ALLOWED_HOSTS or provide a Render external hostname when binding to a non-loopback MCP_HOST.',
+  );
 }
 
 if (allowedOrigins.length === 0) {
-  throw new Error('Set MCP_ALLOWED_ORIGINS when binding to a non-loopback MCP_HOST.');
+  throw new Error(
+    'Set MCP_ALLOWED_ORIGINS or provide a Render external hostname when binding to a non-loopback MCP_HOST.',
+  );
+}
+
+if (allowedHosts.some((allowedHost) => allowedHost.includes('*'))) {
+  throw new Error('MCP_ALLOWED_HOSTS must not contain wildcard entries.');
 }
 
 if (!Number.isInteger(trustProxyHops) || trustProxyHops < 0 || trustProxyHops > 10) {

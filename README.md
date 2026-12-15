@@ -45,7 +45,7 @@ React/Vite customer interface
 
 The TensorPass SDK discovers the MCP tool definitions and routes tool calls from the visitor's connected model to the backend. The backend returns tool results to the SDK, which makes them available to the model during its conversation. The local demo chat remains available while disconnected and uses local support logic, not an AI model.
 
-The backend binds to loopback by default. The Vite proxy is configured for development at `/api/mcp` → `http://127.0.0.1:3001/api/mcp`. For production demonstration hosting, build the frontend and backend outputs, then configure the hosting platform or reverse proxy to serve the frontend and forward the same-origin `/api/mcp` path to the MCP backend. The Vite proxy is development-only.
+The backend binds to loopback by default. The Vite proxy is configured for development at `/api/mcp` → `http://127.0.0.1:3001/api/mcp`. In production, Express serves the Vite build from `dist/` and returns the application shell for frontend routes; `/api/mcp` remains exclusively the MCP endpoint. The Vite proxy is development-only.
 
 The app intentionally does not enable cross-origin resource sharing (CORS). Same-origin proxying avoids the need for CORS headers. The backend validates browser `Origin` headers against an explicit allowlist; non-browser MCP clients without an `Origin` header are still accepted.
 
@@ -82,7 +82,7 @@ npm run dev:client
 npm run dev:server
 ```
 
-The backend bind host and port can be set with `MCP_HOST` and `MCP_PORT`. For local development, the allowed hosts and origins default to the localhost Vite setup. If you change the Vite dev-server port, add its origin to `MCP_ALLOWED_ORIGINS`. If you change the MCP backend port, update the Vite proxy target in `vite.config.ts`.
+The backend bind host and port can be set with `MCP_HOST` and `MCP_PORT`. In production, the host defaults to `0.0.0.0`; `PORT` takes precedence over `MCP_PORT` when supplied by the hosting platform. For local development, the allowed hosts and origins default to the localhost Vite setup. If you change the Vite dev-server port, add its origin to `MCP_ALLOWED_ORIGINS`. If you change the MCP backend port, update the Vite proxy target in `vite.config.ts`.
 
 ### Public demonstration startup
 
@@ -95,7 +95,22 @@ npm run start:server
 
 `npm run build` emits the static frontend to `dist/` and the compiled backend to `dist-server/`; `npm run start:server` starts the compiled backend without Vite.
 
-For a hosting platform or reverse proxy, set explicit bind host, port, allowed hostnames and browser origins. Example PowerShell configuration:
+### Deploy to Render (one web service)
+
+The repository includes a free-tier Render Blueprint in `render.yaml`. In Render, create a new Blueprint from this repository and deploy its `homehelp-ai` web service. The Blueprint uses `npm ci && npm run build` and `npm run start:server`; it does not provision a database or any other paid service. Render supplies `PORT` at runtime, and the server binds to `0.0.0.0`.
+
+The service uses Render's assigned `RENDER_EXTERNAL_HOSTNAME` to allow exactly that hostname and its `https://` origin by default. The MCP host/origin middleware remains enabled and rejects other hosts and browser origins. To use a custom domain, set both environment variables in the Render service settings to comma-separated exact values, including the Render hostname if you intend to keep it working:
+
+- `MCP_ALLOWED_HOSTS`: hostnames only, no scheme or port (for example `homehelp-ai.onrender.com,www.example.com`).
+- `MCP_ALLOWED_ORIGINS`: complete origins (for example `https://homehelp-ai.onrender.com,https://www.example.com`), with no paths.
+
+Set these only after Render has assigned the service hostname and any custom domain. Do not use `*` or wildcard entries. `MCP_TRUST_PROXY_HOPS=1` is configured in the Blueprint for the Render proxy; only change it when the trusted proxy topology changes.
+
+Render's free web services spin down after 15 minutes without inbound requests, so the first visit or MCP call after idle time can be delayed while the service starts. Support-request demo records are held only in process memory and disappear on restart or spin-down. This is a demonstration deployment, not an always-on or production customer-support service: the MCP endpoint is unauthenticated, does not persist data, and the app has no live booking/support integrations.
+
+### Other production hosting
+
+For another hosting platform or reverse proxy, set explicit bind host, port, allowed hostnames and browser origins. Example PowerShell configuration:
 
 ```powershell
 $env:MCP_HOST = "0.0.0.0"
